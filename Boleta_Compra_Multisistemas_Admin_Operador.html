@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boleta de Compra - Multisistemas (Usuario y Admin)</title>
+<style>
+  :root {
+    --primary: #143652;
+    --primary-light: #1e4d73;
+    --accent: #0f766e;
+    --accent-hover: #0d625b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --danger: #b91c1c;
+    --warning-bg: #fef3c7;
+    --warning-text: #92400e;
+  }
+
+  * {
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  /* Header Bar */
+  .topbar {
+    background-color: var(--primary);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+
+  .topbar-title h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .topbar-title p {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-counter {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.15s, transform 0.05s;
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .btn-light {
+    background: #ffffff;
+    color: var(--primary);
+  }
+
+  .btn-light:hover {
+    background: #e2e8f0;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-light);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn-accent:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-outline {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-outline:hover {
+    background: #f8fafc;
+  }
+
+  .btn-danger {
+    background: #fee2e2;
+    color: var(--danger);
+    border: 1px solid #fecaca;
+  }
+
+  .btn-danger:hover {
+    background: #fecaca;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 16px 40px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 20px;
+  }
+
+  .card h2 {
+    margin: 0 0 16px;
+    font-size: 1.05rem;
+    color: var(--primary);
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .form-row-3 {
+    display: grid;
+    grid-template-columns: 2fr 0.8fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .form-row, .form-row-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  input[type="password"] {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: var(--text);
+    background: #fff;
+    width: 100%;
+  }
+
+  input:read-only {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(20, 54, 82, 0.12);
+  }
+
+  details {
+    margin-top: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 8px 12px;
+    background: #f8fafc;
+  }
+
+  summary {
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary);
+    user-select: none;
+  }
+
+  details[open] summary {
+    margin-bottom: 10px;
+  }
+
+  /* Tax Switch */
+  .tax-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tax-box label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #0369a1;
+  }
+
+  .tax-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #0284c7;
+    color: #fff;
+  }
+
+  .tax-pill.exempt {
+    background: #64748b;
+  }
+
+  /* Items Table */
+  table.items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+  }
+
+  table.items-table th {
+    background: #f1f5f9;
+    text-align: left;
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+    color: #334155;
+    font-size: 0.78rem;
+  }
+
+  table.items-table td {
+    padding: 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .totals-summary {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 0.88rem;
+  }
+
+  .totals-summary .grand-total {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+
+  .action-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Admin Panel */
+  #adminPanel {
+    display: none;
+    border: 2px solid var(--primary);
+    background: #f8fafc;
+  }
+
+  /* Report Section */
+  .report-lock-box {
+    text-align: center;
+    padding: 24px 16px;
+    background: #f8fafc;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+
+  .report-lock-box p {
+    margin: 0 0 12px;
+    font-size: 0.9rem;
+    color: #475569;
+  }
+
+  .report-table-wrap {
+    overflow-x: auto;
+  }
+
+  table.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 12px;
+  }
+
+  table.report-table th,
+  table.report-table td {
+    padding: 8px 10px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+  }
+
+  table.report-table th {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 10px;
+    max-width: 400px;
+    width: 100%;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+
+  .modal-box h3 {
+    margin: 0 0 8px;
+    color: var(--primary);
+  }
+
+  .modal-box p {
+    margin: 0 0 14px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 0.8rem;
+    margin-top: 6px;
+    display: none;
+    font-weight: 600;
+  }
+
+  /* Printable Voucher Preview (8.5in x 5.5in Half Letter) */
+  .preview-wrapper {
+    overflow-x: auto;
+    padding: 10px 0;
+  }
+
+  .voucher-sheet {
+    width: 8.5in;
+    min-height: 5.5in;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1.5px solid #0f172a;
+    padding: 0.28in 0.35in;
+    color: #0f172a;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .v-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid #143652;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .v-company {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .v-logo-box {
+    width: 54px;
+    height: 54px;
+    background: #143652;
+    color: #fff;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+  }
+
+  .v-company-info h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #143652;
+    letter-spacing: 0.5px;
+  }
+
+  .v-company-info p {
+    margin: 2px 0 0;
+    font-size: 0.74rem;
+    color: #334155;
+  }
+
+  .v-doc-box {
+    border: 1.5px solid #143652;
+    border-radius: 6px;
+    padding: 6px 12px;
+    text-align: center;
+    background: #f8fafc;
+  }
+
+  .v-doc-box .v-doc-title {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #143652;
+    margin: 0;
+  }
+
+  .v-doc-box .v-doc-num {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #b91c1c;
+    margin: 3px 0 0;
+    font-family: monospace;
+  }
+
+  .v-meta-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 6px 14px;
+    font-size: 0.74rem;
+    margin-bottom: 8px;
+    background: #f8fafc;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+  }
+
+  .v-meta-item {
+    display: flex;
+    gap: 4px;
+  }
+
+  .v-meta-item strong {
+    color: #1e293b;
+    white-space: nowrap;
+  }
+
+  .v-meta-item span {
+    border-bottom: 1px dotted #94a3b8;
+    flex: 1;
+    color: #0f172a;
+  }
+
+  table.v-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+
+  table.v-table th {
+    background: #143652;
+    color: #ffffff;
+    padding: 5px 8px;
+    border: 1px solid #143652;
+    font-size: 0.72rem;
+  }
+
+  table.v-table td {
+    padding: 5px 8px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .v-bottom-grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 12px;
+    align-items: start;
+    margin-bottom: 8px;
+  }
+
+  .v-letters-box {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+  }
+
+  .v-totals-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.74rem;
+  }
+
+  .v-totals-table td {
+    padding: 3px 6px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .v-totals-table tr.v-total-final td {
+    background: #143652;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.8rem;
+  }
+
+  .v-fiscal-footer {
+    border-top: 1px solid #94a3b8;
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    font-size: 0.68rem;
+    color: #334155;
+  }
+
+  .v-signatures {
+    display: flex;
+    gap: 24px;
+  }
+
+  .v-sig-line {
+    width: 140px;
+    text-align: center;
+  }
+
+  .v-sig-cursive {
+    font-family: 'Brush Script MT', 'Segoe Script', cursive;
+    font-size: 1.05rem;
+    color: #143652;
+    min-height: 20px;
+  }
+
+  .v-sig-rule {
+    border-top: 1px solid #0f172a;
+    padding-top: 2px;
+    font-weight: 600;
+  }
+
+  .alert-banner {
+    background: #dcfce7;
+    border: 1px solid #86efac;
+    color: #166534;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  /* Print Rules */
+  @media print {
+    @page {
+      size: 8.5in 5.5in;
+      margin: 0;
+    }
+    body * {
+      visibility: hidden;
+    }
+    #printableVoucher, #printableVoucher * {
+      visibility: visible;
+    }
+    #printableVoucher {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 8.5in;
+      height: 5.5in;
+      border: none;
+      box-shadow: none;
+      margin: 0;
+      padding: 0.25in 0.35in;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>Boleta de Compra — Multisistemas</h1>
+      <p id="headerSubtitle">San Pedro Sula, Cortés, Honduras • CAI: 4CADBD-5D07D9-1CABE0-63BE03-0909C0-56</p>
+    </div>
+    <div class="topbar-actions">
+      <span class="badge-counter" id="savedCountBadge">0 boletas guardadas</span>
+      <button type="button" class="btn btn-light" onclick="openAuthModal('admin')">🔒 Acceso Administrador</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="statusBanner" class="alert-banner"></div>
+
+    <!-- Admin Fiscal Config Panel (Hidden until unlocked) -->
+    <section id="adminPanel" class="card">
+      <h2>
+        <span>⚙ Configuración Fiscal Autorizada (Administrador)</span>
+        <button type="button" class="btn btn-outline" onclick="closeAdminPanel()">Cerrar y Bloquear</button>
+      </h2>
+      <div class="form-row">
+        <div class="field">
+          <label>Nombre de la Empresa</label>
+          <input type="text" id="cfgEmpresa">
+        </div>
+        <div class="field">
+          <label>RTN / Ubicación Encabezado</label>
+          <input type="text" id="cfgUbicacion">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>CAI Autorizado</label>
+          <input type="text" id="cfgCai">
+        </div>
+        <div class="field">
+          <label>Prefijo (Establecimiento-Punto-Tipo)</label>
+          <input type="text" id="cfgPrefijo">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Próximo N° Correlativo</label>
+          <input type="number" id="cfgCorrelativoActual">
+        </div>
+        <div class="field">
+          <label>Fecha Límite de Emisión</label>
+          <input type="text" id="cfgFechaLimite" placeholder="DD/MM/AAAA">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Correlativo Inicial del Rango</label>
+          <input type="number" id="cfgRangoInicio">
+        </div>
+        <div class="field">
+          <label>Correlativo Final del Rango</label>
+          <input type="number" id="cfgRangoFin">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Nueva Clave de Administrador (Opcional)</label>
+          <input type="password" id="cfgNuevaClave" placeholder="Dejar vacío para mantener clave actual">
+        </div>
+        <div class="field" style="justify-content: flex-end;">
+          <button type="button" class="btn btn-primary" onclick="saveAdminConfig()">Guardar Cambios Fiscales</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Form Grid -->
+    <div class="grid-2">
+      <!-- Left Card: Voucher & Provider Data -->
+      <section class="card">
+        <h2>1. Datos de la Boleta y Proveedor</h2>
+        <div class="form-row">
+          <div class="field">
+            <label>N° Boleta (Correlativo Automático)</label>
+            <input type="text" id="inNumeroBoleta" readonly>
+          </div>
+          <div class="field">
+            <label>Fecha de Emisión</label>
+            <input type="date" id="inFecha" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Identidad o RTN del Proveedor</label>
+            <input type="text" id="inRtn" placeholder="Ej. 0501-1990-12345" oninput="updatePreview()">
+          </div>
+          <div class="field">
+            <label>Nombre del Proveedor</label>
+            <input type="text" id="inProveedor" placeholder="Nombre completo o razón social" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Domicilio y Teléfono</label>
+            <input type="text" id="inDomicilio" placeholder="Ciudad, barrio, teléfono" oninput="updatePreview()">
+          </div>
+          <div class="field">
+            <label>Nombre del Empleado Responsable</label>
+            <input type="text" id="inEmpleado" placeholder="Firma / Operador" oninput="updatePreview()">
+          </div>
+        </div>
+
+        <details>
+          <summary>Datos de Exoneración (Opcional - Por defecto N/A)</summary>
+          <div class="form-row">
+            <div class="field">
+              <label>Datos del Adquiriente Exonerado</label>
+              <input type="text" id="inExonAdquiriente" placeholder="N/A" oninput="updatePreview()">
+            </div>
+            <div class="field">
+              <label>N° de Orden Compra Exonerado</label>
+              <input type="text" id="inExonOrden" placeholder="N/A" oninput="updatePreview()">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label>N° Constancia de Registro Exonerado</label>
+              <input type="text" id="inExonConstancia" placeholder="N/A" oninput="updatePreview()">
+            </div>
+            <div class="field">
+              <label>N° de Registro de la SAG</label>
+              <input type="text" id="inExonSag" placeholder="N/A" oninput="updatePreview()">
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Right Card: Items & Tax -->
+      <section class="card">
+        <h2>2. Detalle de Compra e Impuesto</h2>
+
+        <div class="tax-box">
+          <label>
+            <input type="checkbox" id="chkIsv" checked onchange="recalculateTotals()">
+            Aplicar 15% I.S.V. (Si se desactiva pasa como Exento)
+          </label>
+          <span id="taxBadge" class="tax-pill">15% ISV ACTIVO</span>
+        </div>
+
+        <div class="form-row-3">
+          <div class="field">
+            <label>Descripción</label>
+            <input type="text" id="itemDesc" placeholder="Artículo o servicio" onkeydown="if(event.key==='Enter'){addItem();}">
+          </div>
+          <div class="field">
+            <label>Unidades</label>
+            <input type="number" id="itemQty" value="1" min="1" step="1">
+          </div>
+          <div class="field">
+            <label>Precio Unit. (L)</label>
+            <input type="number" id="itemPrice" value="0" min="0" step="0.01" onkeydown="if(event.key==='Enter'){addItem();}">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addItem()">+ Agregar</button>
+        </div>
+
+        <table class="items-table">
+          <thead>
+            <tr>
+              <th>Descripción</th>
+              <th class="text-center">Cant.</th>
+              <th class="text-right">P. Unit (L)</th>
+              <th class="text-right">Total (L)</th>
+              <th class="text-center">Quitar</th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody">
+            <tr>
+              <td colspan="5" class="text-center" style="color:#64748b;">Sin productos agregados</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="totals-summary">
+          <div>Sub-Total: <strong id="lblSubTotal">L 0.00</strong></div>
+          <div>Exento: <strong id="lblExento">L 0.00</strong></div>
+          <div>15% I.S.V.: <strong id="lblIsv">L 0.00</strong></div>
+          <div class="grand-total">TOTAL: <span id="lblTotal">L 0.00</span></div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn btn-outline" onclick="clearForm()">Limpiar</button>
+          <button type="button" class="btn btn-accent" onclick="saveAndPrintVoucher()">💾 Guardar y Crear PDF</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Section 3: Protected Admin Report -->
+    <section class="card">
+      <h2>
+        <span>3. Reporte de Boletas Emitidas (Solo Administrador)</span>
+        <div id="reportUnlockedActions" style="display:none; gap:8px;">
+          <button type="button" class="btn btn-accent" onclick="exportCsv()">⬇ Descargar Excel / CSV</button>
+          <button type="button" class="btn btn-danger" onclick="clearHistory()">🗑 Limpiar Historial</button>
+          <button type="button" class="btn btn-outline" onclick="lockReport()">🔒 Bloquear Reporte</button>
+        </div>
+      </h2>
+
+      <div id="reportLockedView" class="report-lock-box">
+        <p>🔒 El historial y las descargas en Excel/CSV están protegidos con clave de administrador.</p>
+        <button type="button" class="btn btn-primary" onclick="openAuthModal('report')">Ingresar Clave para Ver Reporte</button>
+      </div>
+
+      <div id="reportUnlockedView" style="display:none;">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.88rem; margin-bottom:8px;">
+          <span>Total de boletas emitidas: <strong id="repTotalDocs">0</strong></span>
+          <span>Acumulado Facturado: <strong id="repTotalAmount">L 0.00</strong></span>
+        </div>
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>N° Boleta</th>
+                <th>Fecha</th>
+                <th>RTN / ID</th>
+                <th>Proveedor</th>
+                <th>Empleado</th>
+                <th class="text-right">Sub-Total</th>
+                <th class="text-right">Exento</th>
+                <th class="text-right">15% ISV</th>
+                <th class="text-right">Total (L)</th>
+                <th class="text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Document Preview Section -->
+    <section class="card">
+      <h2>Vista Previa del Documento PDF (Media Página Carta: 8.5" × 5.5")</h2>
+      <div class="preview-wrapper">
+        <div id="printableVoucher" class="voucher-sheet">
+          <div>
+            <!-- Voucher Header -->
+            <div class="v-header">
+              <div class="v-company">
+                <div class="v-logo-box">MS</div>
+                <div class="v-company-info">
+                  <h3 id="pvEmpresa">MULTISISTEMAS</h3>
+                  <p id="pvUbicacion">San Pedro Sula, Cortés, Honduras</p>
+                  <p>Documento Fiscal Autorizado por el SAR</p>
+                </div>
+              </div>
+              <div class="v-doc-box">
+                <p class="v-doc-title">BOLETA DE COMPRA</p>
+                <p class="v-doc-num" id="pvNumero">N° 003-001-11-00004585</p>
+              </div>
+            </div>
+
+            <!-- Voucher Metadata -->
+            <div class="v-meta-grid">
+              <div class="v-meta-item"><strong>Fecha de emisión:</strong><span id="pvFecha">-</span></div>
+              <div class="v-meta-item"><strong>Adquiriente exonerado:</strong><span id="pvExonAdq">N/A</span></div>
+              <div class="v-meta-item"><strong>Identidad o RTN:</strong><span id="pvRtn">-</span></div>
+              <div class="v-meta-item"><strong>N° Orden compra exon.:</strong><span id="pvExonOrd">N/A</span></div>
+              <div class="v-meta-item"><strong>Nombre del proveedor:</strong><span id="pvProveedor">-</span></div>
+              <div class="v-meta-item"><strong>N° Constancia reg. exon.:</strong><span id="pvExonConst">N/A</span></div>
+              <div class="v-meta-item"><strong>Domicilio y teléfono:</strong><span id="pvDomicilio">-</span></div>
+              <div class="v-meta-item"><strong>N° Registro de la SAG:</strong><span id="pvExonSag">N/A</span></div>
+            </div>
+
+            <!-- Voucher Items -->
+            <table class="v-table">
+              <thead>
+                <tr>
+                  <th style="width:52%; text-align:left;">DESCRIPCIÓN</th>
+                  <th style="width:14%; text-align:center;">UNIDADES</th>
+                  <th style="width:17%; text-align:right;">PRECIO UNITARIO</th>
+                  <th style="width:17%; text-align:right;">TOTAL</th>
+                </tr>
+              </thead>
+              <tbody id="pvItemsBody">
+                <tr>
+                  <td colspan="4" style="text-align:center; color:#64748b;">Sin productos agregados</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div>
+            <!-- Letters and Totals -->
+            <div class="v-bottom-grid">
+              <div class="v-letters-box">
+                <strong>CANTIDAD EN LETRAS:</strong><br>
+                <span id="pvLetras">CERO LEMPIRAS CON 00/100</span>
+              </div>
+              <table class="v-totals-table">
+                <tr>
+                  <td>SUB-TOTAL</td>
+                  <td class="text-right" id="pvSubTotal">L 0.00</td>
+                </tr>
+                <tr>
+                  <td>EXENTO</td>
+                  <td class="text-right" id="pvExento">L 0.00</td>
+                </tr>
+                <tr>
+                  <td>15% I.S.V.</td>
+                  <td class="text-right" id="pvIsv">L 0.00</td>
+                </tr>
+                <tr class="v-total-final">
+                  <td>TOTAL</td>
+                  <td class="text-right" id="pvTotal">L 0.00</td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Fiscal Footer & Signatures -->
+            <div class="v-fiscal-footer">
+              <div>
+                <div><strong>CAI:</strong> <span id="pvCai">4CADBD-5D07D9-1CABE0-63BE03-0909C0-56</span></div>
+                <div><strong>Rango autorizado:</strong> <span id="pvRango">003-001-11-00004451 al 003-001-11-00004950</span></div>
+                <div><strong>Fecha límite de emisión:</strong> <span id="pvFechaLimite">10/03/2027</span> | Original: Cliente • Copia: Emisor</div>
+              </div>
+              <div class="v-signatures">
+                <div class="v-sig-line">
+                  <div class="v-sig-cursive" id="pvFirmaEmpleado"></div>
+                  <div class="v-sig-rule">Firma del Empleado</div>
+                </div>
+                <div class="v-sig-line">
+                  <div class="v-sig-cursive"></div>
+                  <div class="v-sig-rule">Firma y Sello</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Password Modal -->
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>Acceso de Administrador</h3>
+      <p>Ingresa la clave para desbloquear esta sección (Clave inicial: <strong>Admin2026</strong>).</p>
+      <div class="field">
+        <input type="password" id="authPasswordInput" placeholder="Contraseña de administrador" onkeydown="if(event.key==='Enter'){submitAuth();}">
+      </div>
+      <div id="authError" class="error-msg">Contraseña incorrecta. Intenta de nuevo.</div>
+      <div class="action-bar" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" onclick="closeAuthModal()">Cancelar</button>
+        <button type="button" class="btn btn-primary" onclick="submitAuth()">Desbloquear</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_CFG_KEY = 'multisistemas_boleta_cfg_v1';
+  const STORAGE_DB_KEY = 'multisistemas_boleta_db_v1';
+
+  const defaultConfig = {
+    empresa: 'MULTISISTEMAS',
+    ubicacion: 'San Pedro Sula, Cortés, Honduras',
+    cai: '4CADBD-5D07D9-1CABE0-63BE03-0909C0-56',
+    prefijo: '003-001-11',
+    correlativoActual: 4585,
+    rangoInicio: 4451,
+    rangoFin: 4950,
+    fechaLimite: '10/03/2027',
+    adminPass: 'Admin2026'
+  };
+
+  let config = loadConfig();
+  let vouchers = loadVouchers();
+  let currentItems = [];
+  let pendingAuthTarget = null;
+  let isReportUnlocked = false;
+
+  function loadConfig() {
+    try {
+      const saved = localStorage.getItem(STORAGE_CFG_KEY);
+      return saved ? { ...defaultConfig, ...JSON.parse(saved) } : { ...defaultConfig };
+    } catch (e) {
+      return { ...defaultConfig };
+    }
+  }
+
+  function saveConfigToStorage() {
+    localStorage.setItem(STORAGE_CFG_KEY, JSON.stringify(config));
+  }
+
+  function loadVouchers() {
+    try {
+      const saved = localStorage.getItem(STORAGE_DB_KEY);
+      return saved ? JSON.parse(saved) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveVouchersToStorage() {
+    localStorage.setItem(STORAGE_DB_KEY, JSON.stringify(vouchers));
+    updateSavedCounter();
+  }
+
+  function padCorrelativo(num) {
+    return String(num).padStart(8, '0');
+  }
+
+  function formatFullNumber(num) {
+    return `${config.prefijo}-${padCorrelativo(num)}`;
+  }
+
+  function formatMoney(val) {
+    return 'L ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function showBanner(msg) {
+    const el = document.getElementById('statusBanner');
+    el.textContent = msg;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 5500);
+  }
+
+  function updateSavedCounter() {
+    const count = vouchers.length;
+    document.getElementById('savedCountBadge').textContent = `${count} boleta${count === 1 ? '' : 's'} guardada${count === 1 ? '' : 's'}`;
+  }
+
+  function syncFiscalUI() {
+    const fullNum = formatFullNumber(config.correlativoActual);
+    document.getElementById('inNumeroBoleta').value = fullNum;
+    document.getElementById('headerSubtitle').textContent = `${config.ubicacion} • CAI: ${config.cai}`;
+    document.getElementById('pvEmpresa').textContent = config.empresa;
+    document.getElementById('pvUbicacion').textContent = config.ubicacion;
+    document.getElementById('pvNumero').textContent = `N° ${fullNum}`;
+    document.getElementById('pvCai').textContent = config.cai;
+    document.getElementById('pvRango').textContent = `${formatFullNumber(config.rangoInicio)} al ${formatFullNumber(config.rangoFin)}`;
+    document.getElementById('pvFechaLimite').textContent = config.fechaLimite;
+
+    // Admin inputs
+    document.getElementById('cfgEmpresa').value = config.empresa;
+    document.getElementById('cfgUbicacion').value = config.ubicacion;
+    document.getElementById('cfgCai').value = config.cai;
+    document.getElementById('cfgPrefijo').value = config.prefijo;
+    document.getElementById('cfgCorrelativoActual').value = config.correlativoActual;
+    document.getElementById('cfgRangoInicio').value = config.rangoInicio;
+    document.getElementById('cfgRangoFin').value = config.rangoFin;
+    document.getElementById('cfgFechaLimite').value = config.fechaLimite;
+  }
+
+  /* Items Logic */
+  function addItem() {
+    const desc = document.getElementById('itemDesc').value.trim();
+    const qty = parseFloat(document.getElementById('itemQty').value);
+    const price = parseFloat(document.getElementById('itemPrice').value);
+
+    if (!desc) {
+      alert('Ingresa la descripción del producto o servicio.');
+      document.getElementById('itemDesc').focus();
+      return;
+    }
+    if (isNaN(qty) || qty <= 0) {
+      alert('La cantidad debe ser mayor a 0.');
+      return;
+    }
+    if (isNaN(price) || price < 0) {
+      alert('El precio unitario no puede ser negativo.');
+      return;
+    }
+
+    currentItems.push({
+      desc,
+      qty,
+      price,
+      total: qty * price
+    });
+
+    document.getElementById('itemDesc').value = '';
+    document.getElementById('itemQty').value = '1';
+    document.getElementById('itemPrice').value = '0';
+    document.getElementById('itemDesc').focus();
+
+    renderItems();
+  }
+
+  function removeItem(index) {
+    currentItems.splice(index, 1);
+    renderItems();
+  }
+
+  function renderItems() {
+    const tbody = document.getElementById('itemsBody');
+    const pvBody = document.getElementById('pvItemsBody');
+
+    if (currentItems.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="color:#64748b;">Sin productos agregados</td></tr>';
+      pvBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">Sin productos agregados</td></tr>';
+    } else {
+      tbody.innerHTML = currentItems.map((it, idx) => `
+        <tr>
+          <td>${escapeHtml(it.desc)}</td>
+          <td class="text-center">${it.qty}</td>
+          <td class="text-right">${formatMoney(it.price)}</td>
+          <td class="text-right">${formatMoney(it.total)}</td>
+          <td class="text-center"><button type="button" class="btn btn-danger" style="padding:2px 8px; font-size:0.75rem;" onclick="removeItem(${idx})">✕</button></td>
+        </tr>
+      `).join('');
+
+      pvBody.innerHTML = currentItems.map(it => `
+        <tr>
+          <td>${escapeHtml(it.desc)}</td>
+          <td style="text-align:center;">${it.qty}</td>
+          <td style="text-align:right;">${formatMoney(it.price)}</td>
+          <td style="text-align:right;">${formatMoney(it.total)}</td>
+        </tr>
+      `).join('');
+    }
+
+    recalculateTotals();
+  }
+
+  function getTotals() {
+    const rawSum = currentItems.reduce((acc, item) => acc + item.total, 0);
+    const applyIsv = document.getElementById('chkIsv').checked;
+    let subTotal = 0;
+    let exento = 0;
+    let isv = 0;
+
+    if (applyIsv) {
+      subTotal = rawSum;
+      isv = rawSum * 0.15;
+    } else {
+      exento = rawSum;
+    }
+
+    const total = subTotal + exento + isv;
+    return { subTotal, exento, isv, total, applyIsv };
+  }
+
+  function recalculateTotals() {
+    const { subTotal, exento, isv, total, applyIsv } = getTotals();
+    const badge = document.getElementById('taxBadge');
+
+    if (applyIsv) {
+      badge.textContent = '15% ISV ACTIVO';
+      badge.classList.remove('exempt');
+    } else {
+      badge.textContent = 'EXENTO DE ISV';
+      badge.classList.add('exempt');
+    }
+
+    document.getElementById('lblSubTotal').textContent = formatMoney(subTotal);
+    document.getElementById('lblExento').textContent = formatMoney(exento);
+    document.getElementById('lblIsv').textContent = formatMoney(isv);
+    document.getElementById('lblTotal').textContent = formatMoney(total);
+
+    document.getElementById('pvSubTotal').textContent = formatMoney(subTotal);
+    document.getElementById('pvExento').textContent = formatMoney(exento);
+    document.getElementById('pvIsv').textContent = formatMoney(isv);
+    document.getElementById('pvTotal').textContent = formatMoney(total);
+    document.getElementById('pvLetras').textContent = numeroALetrasLempiras(total);
+  }
+
+  function updatePreview() {
+    const fecha = document.getElementById('inFecha').value;
+    const rtn = document.getElementById('inRtn').value.trim();
+    const proveedor = document.getElementById('inProveedor').value.trim();
+    const domicilio = document.getElementById('inDomicilio').value.trim();
+    const empleado = document.getElementById('inEmpleado').value.trim();
+
+    const exAdq = document.getElementById('inExonAdquiriente').value.trim();
+    const exOrd = document.getElementById('inExonOrden').value.trim();
+    const exConst = document.getElementById('inExonConstancia').value.trim();
+    const exSag = document.getElementById('inExonSag').value.trim();
+
+    let formattedDate = '-';
+    if (fecha) {
+      const parts = fecha.split('-');
+      if (parts.length === 3) formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    document.getElementById('pvFecha').textContent = formattedDate;
+    document.getElementById('pvRtn').textContent = rtn || '-';
+    document.getElementById('pvProveedor').textContent = proveedor || '-';
+    document.getElementById('pvDomicilio').textContent = domicilio || '-';
+    document.getElementById('pvFirmaEmpleado').textContent = empleado;
+
+    document.getElementById('pvExonAdq').textContent = exAdq || 'N/A';
+    document.getElementById('pvExonOrd').textContent = exOrd || 'N/A';
+    document.getElementById('pvExonConst').textContent = exConst || 'N/A';
+    document.getElementById('pvExonSag').textContent = exSag || 'N/A';
+  }
+
+  function clearForm() {
+    currentItems = [];
+    document.getElementById('inRtn').value = '';
+    document.getElementById('inProveedor').value = '';
+    document.getElementById('inDomicilio').value = '';
+    document.getElementById('inEmpleado').value = '';
+    document.getElementById('inExonAdquiriente').value = '';
+    document.getElementById('inExonOrden').value = '';
+    document.getElementById('inExonConstancia').value = '';
+    document.getElementById('inExonSag').value = '';
+    document.getElementById('chkIsv').checked = true;
+    renderItems();
+    updatePreview();
+  }
+
+  function saveAndPrintVoucher() {
+    if (currentItems.length === 0) {
+      alert('Agrega al menos un producto o servicio antes de generar la boleta.');
+      return;
+    }
+
+    const proveedor = document.getElementById('inProveedor').value.trim();
+    if (!proveedor) {
+      alert('Ingresa el nombre del proveedor.');
+      document.getElementById('inProveedor').focus();
+      return;
+    }
+
+    if (config.correlativoActual > config.rangoFin) {
+      alert('El correlativo actual supera el rango autorizado por el SAR. Actualiza la configuración fiscal en Acceso Administrador.');
+      return;
+    }
+
+    const totals = getTotals();
+    const numeroBoleta = formatFullNumber(config.correlativoActual);
+
+    const record = {
+      id: Date.now(),
+      numeroBoleta,
+      correlativo: config.correlativoActual,
+      fecha: document.getElementById('inFecha').value || new Date().toISOString().slice(0, 10),
+      rtn: document.getElementById('inRtn').value.trim() || 'N/A',
+      proveedor,
+      domicilio: document.getElementById('inDomicilio').value.trim() || 'N/A',
+      empleado: document.getElementById('inEmpleado').value.trim() || 'N/A',
+      exonAdquiriente: document.getElementById('inExonAdquiriente').value.trim() || 'N/A',
+      exonOrden: document.getElementById('inExonOrden').value.trim() || 'N/A',
+      exonConstancia: document.getElementById('inExonConstancia').value.trim() || 'N/A',
+      exonSag: document.getElementById('inExonSag').value.trim() || 'N/A',
+      cai: config.cai,
+      items: JSON.parse(JSON.stringify(currentItems)),
+      subTotal: totals.subTotal,
+      exento: totals.exento,
+      isv: totals.isv,
+      total: totals.total
+    };
+
+    vouchers.push(record);
+    saveVouchersToStorage();
+
+    if (isReportUnlocked) {
+      renderReportTable();
+    }
+
+    // Trigger print dialog for PDF generation
+    window.print();
+
+    // Advance correlative automatically
+    config.correlativoActual = Number(config.correlativoActual) + 1;
+    saveConfigToStorage();
+    clearForm();
+    syncFiscalUI();
+    showBanner(`Boleta ${numeroBoleta} guardada. PDF listo: usa "Guardar como PDF" en el cuadro de impresión. El correlativo avanzó automáticamente.`);
+  }
+
+  /* Authentication & Admin Controls */
+  function openAuthModal(target) {
+    pendingAuthTarget = target;
+    document.getElementById('authPasswordInput').value = '';
+    document.getElementById('authError').style.display = 'none';
+    document.getElementById('authModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('authPasswordInput').focus(), 50);
+  }
+
+  function closeAuthModal() {
+    document.getElementById('authModal').style.display = 'none';
+    pendingAuthTarget = null;
+  }
+
+  function submitAuth() {
+    const pass = document.getElementById('authPasswordInput').value;
+    if (pass === config.adminPass) {
+      const target = pendingAuthTarget;
+      closeAuthModal();
+      if (target === 'admin') {
+        syncFiscalUI();
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+      } else if (target === 'report') {
+        unlockReport();
+      }
+    } else {
+      document.getElementById('authError').style.display = 'block';
+    }
+  }
+
+  function closeAdminPanel() {
+    document.getElementById('adminPanel').style.display = 'none';
+  }
+
+  function saveAdminConfig() {
+    config.empresa = document.getElementById('cfgEmpresa').value.trim() || defaultConfig.empresa;
+    config.ubicacion = document.getElementById('cfgUbicacion').value.trim() || defaultConfig.ubicacion;
+    config.cai = document.getElementById('cfgCai').value.trim() || defaultConfig.cai;
+    config.prefijo = document.getElementById('cfgPrefijo').value.trim() || defaultConfig.prefijo;
+    config.correlativoActual = parseInt(document.getElementById('cfgCorrelativoActual').value, 10) || config.correlativoActual;
+    config.rangoInicio = parseInt(document.getElementById('cfgRangoInicio').value, 10) || config.rangoInicio;
+    config.rangoFin = parseInt(document.getElementById('cfgRangoFin').value, 10) || config.rangoFin;
+    config.fechaLimite = document.getElementById('cfgFechaLimite').value.trim() || config.fechaLimite;
+
+    const newPass = document.getElementById('cfgNuevaClave').value.trim();
+    if (newPass) {
+      config.adminPass = newPass;
+      document.getElementById('cfgNuevaClave').value = '';
+    }
+
+    saveConfigToStorage();
+    syncFiscalUI();
+    showBanner('Configuración fiscal actualizada correctamente.');
+  }
+
+  /* Protected Report Logic */
+  function unlockReport() {
+    isReportUnlocked = true;
+    document.getElementById('reportLockedView').style.display = 'none';
+    document.getElementById('reportUnlockedView').style.display = 'block';
+    document.getElementById('reportUnlockedActions').style.display = 'flex';
+    renderReportTable();
+  }
+
+  function lockReport() {
+    isReportUnlocked = false;
+    document.getElementById('reportLockedView').style.display = 'block';
+    document.getElementById('reportUnlockedView').style.display = 'none';
+    document.getElementById('reportUnlockedActions').style.display = 'none';
+  }
+
+  function renderReportTable() {
+    const tbody = document.getElementById('reportTableBody');
+    document.getElementById('repTotalDocs').textContent = vouchers.length;
+
+    const totalSum = vouchers.reduce((acc, v) => acc + Number(v.total || 0), 0);
+    document.getElementById('repTotalAmount').textContent = formatMoney(totalSum);
+
+    if (vouchers.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="10" class="text-center" style="color:#64748b;">Aún no hay boletas emitidas guardadas.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = vouchers.slice().reverse().map(v => `
+      <tr>
+        <td><strong>${escapeHtml(v.numeroBoleta)}</strong></td>
+        <td>${escapeHtml(v.fecha)}</td>
+        <td>${escapeHtml(v.rtn)}</td>
+        <td>${escapeHtml(v.proveedor)}</td>
+        <td>${escapeHtml(v.empleado)}</td>
+        <td class="text-right">${formatMoney(v.subTotal)}</td>
+        <td class="text-right">${formatMoney(v.exento)}</td>
+        <td class="text-right">${formatMoney(v.isv)}</td>
+        <td class="text-right"><strong>${formatMoney(v.total)}</strong></td>
+        <td class="text-center">
+          <button type="button" class="btn btn-outline" style="padding:3px 8px; font-size:0.75rem;" onclick="reprintVoucher(${v.id})">🖨 Reimprimir</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function reprintVoucher(id) {
+    const found = vouchers.find(v => v.id === id);
+    if (!found) return;
+
+    document.getElementById('pvNumero').textContent = `N° ${found.numeroBoleta}`;
+    document.getElementById('pvCai').textContent = found.cai || config.cai;
+
+    const parts = (found.fecha || '').split('-');
+    document.getElementById('pvFecha').textContent = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : found.fecha;
+    document.getElementById('pvRtn').textContent = found.rtn;
+    document.getElementById('pvProveedor').textContent = found.proveedor;
+    document.getElementById('pvDomicilio').textContent = found.domicilio;
+    document.getElementById('pvFirmaEmpleado').textContent = found.empleado === 'N/A' ? '' : found.empleado;
+
+    document.getElementById('pvExonAdq').textContent = found.exonAdquiriente;
+    document.getElementById('pvExonOrd').textContent = found.exonOrden;
+    document.getElementById('pvExonConst').textContent = found.exonConstancia;
+    document.getElementById('pvExonSag').textContent = found.exonSag;
+
+    const pvBody = document.getElementById('pvItemsBody');
+    pvBody.innerHTML = (found.items || []).map(it => `
+      <tr>
+        <td>${escapeHtml(it.desc)}</td>
+        <td style="text-align:center;">${it.qty}</td>
+        <td style="text-align:right;">${formatMoney(it.price)}</td>
+        <td style="text-align:right;">${formatMoney(it.total)}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('pvSubTotal').textContent = formatMoney(found.subTotal);
+    document.getElementById('pvExento').textContent = formatMoney(found.exento);
+    document.getElementById('pvIsv').textContent = formatMoney(found.isv);
+    document.getElementById('pvTotal').textContent = formatMoney(found.total);
+    document.getElementById('pvLetras').textContent = numeroALetrasLempiras(found.total);
+
+    window.print();
+
+    // Restore current draft view after printing
+    syncFiscalUI();
+    renderItems();
+    updatePreview();
+  }
+
+  function exportCsv() {
+    if (vouchers.length === 0) {
+      alert('No hay registros guardados para exportar.');
+      return;
+    }
+
+    const headers = [
+      'No_Boleta', 'Fecha', 'RTN_Identidad', 'Proveedor', 'Domicilio_Telefono',
+      'Empleado', 'Detalle_Productos', 'SubTotal_L', 'Exento_L', 'ISV_15_L', 'Total_L', 'CAI'
+    ];
+
+    const rows = vouchers.map(v => {
+      const detalle = (v.items || []).map(i => `${i.qty}x ${i.desc} (L${i.total.toFixed(2)})`).join(' | ');
+      return [
+        v.numeroBoleta,
+        v.fecha,
+        v.rtn,
+        v.proveedor,
+        v.domicilio,
+        v.empleado,
+        detalle,
+        Number(v.subTotal).toFixed(2),
+        Number(v.exento).toFixed(2),
+        Number(v.isv).toFixed(2),
+        Number(v.total).toFixed(2),
+        v.cai
+      ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+    });
+
+    const csvContent = '﻿' + [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Reporte_Boletas_Multisistemas_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function clearHistory() {
+    if (confirm('¿Estás seguro de eliminar todas las boletas guardadas en el historial de este navegador? Esta acción no se puede deshacer.')) {
+      vouchers = [];
+      saveVouchersToStorage();
+      renderReportTable();
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* Number to Spanish Words (Lempiras) */
+  function numeroALetrasLempiras(num) {
+    const entero = Math.floor(num);
+    const centavos = Math.round((num - entero) * 100);
+    const centavosStr = String(centavos).padStart(2, '0');
+    const letras = convertirNumero(entero);
+    const moneda = entero === 1 ? 'LEMPIRA' : 'LEMPIRAS';
+    return `${letras} ${moneda} CON ${centavosStr}/100`;
+  }
+
+  function convertirNumero(n) {
+    if (n === 0) return 'CERO';
+    if (n === 100) return 'CIEN';
+
+    const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
+    const especiales = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISEIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
+    const decenas = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+    const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+    function menorDeMil(num) {
+      let res = '';
+      const c = Math.floor(num / 100);
+      const resto = num % 100;
+      if (num === 100) return 'CIEN';
+      if (c > 0) res += centenas[c] + ' ';
+      if (resto >= 10 && resto <= 19) {
+        res += especiales[resto - 10];
+      } else if (resto >= 21 && resto <= 29) {
+        res += 'VEINTI' + unidades[resto - 20];
+      } else {
+        const d = Math.floor(resto / 10);
+        const u = resto % 10;
+        if (d > 0) {
+          res += decenas[d];
+          if (u > 0) res += ' Y ';
+        }
+        if (u > 0) res += unidades[u];
+      }
+      return res.trim();
+    }
+
+    if (n < 1000) return menorDeMil(n);
+    if (n < 1000000) {
+      const miles = Math.floor(n / 1000);
+      const resto = n % 1000;
+      const strMiles = miles === 1 ? 'MIL' : `${menorDeMil(miles)} MIL`;
+      return resto > 0 ? `${strMiles} ${menorDeMil(resto)}` : strMiles;
+    }
+    const millones = Math.floor(n / 1000000);
+    const resto = n % 1000000;
+    const strMillones = millones === 1 ? 'UN MILLON' : `${convertirNumero(millones)} MILLONES`;
+    return resto > 0 ? `${strMillones} ${convertirNumero(resto)}` : strMillones;
+  }
+
+  // Initialization
+  (function init() {
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('inFecha').value = today;
+    syncFiscalUI();
+    updateSavedCounter();
+    updatePreview();
+  })();
+</script>
+</body>
+</html>
